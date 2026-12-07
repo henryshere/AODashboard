@@ -1,5 +1,6 @@
 build/
 DerivedData/
+AODashboard.xcodeproj/
 *.xcuserstate
 xcuserdata/
 AODashboard.xcodeproj/xcuserdata/
