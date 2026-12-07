@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AODashboard redesign B · 瑞士极简</title>
+<style>
+  :root {
+    --page: #0B0B0D;
+    --ink: #F4F4F2;
+    --muted: #8B8F98;
+    --unit: #6B7078;
+    --accent: #2DD4BF;
+    --rule: rgba(244, 244, 242, 0.14);
+    --bar: #2DD4BF;
+  }
+  body[data-mode="day"] {
+    --page: #F7F4EC;
+    --ink: #17181C;
+    --muted: #7A7E85;
+    --unit: #9A9EA5;
+    --accent: #0F766E;
+    --rule: rgba(23, 24, 28, 0.16);
+    --bar: #0F766E;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 768px;
+    height: 1024px;
+    overflow: hidden;
+    background: var(--page);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .accent-bar {
+    position: absolute;
+    left: 44px;
+    top: 96px;
+    width: 7px;
+    height: 120px;
+    background: var(--bar);
+    border-radius: 3.5px;
+  }
+  .hour, .minute {
+    position: absolute;
+    left: 76px;
+    font-size: 400px;
+    line-height: 400px;
+    font-weight: 200;
+    letter-spacing: -14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .hour { top: -2px; }
+  .minute { top: 398px; }
+  .seconds {
+    position: absolute;
+    left: 560px;
+    top: 268px;
+    font-size: 88px;
+    line-height: 88px;
+    font-weight: 300;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .meta {
+    position: absolute;
+    left: 80px;
+    top: 836px;
+    font-size: 22px;
+    letter-spacing: 4px;
+    color: var(--muted);
+  }
+  .rule {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 884px;
+    height: 1px;
+    background: var(--rule);
+  }
+  .grid {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 908px;
+    height: 92px;
+    display: flex;
+  }
+  .cell {
+    flex: 1;
+    position: relative;
+    padding-left: 20px;
+  }
+  .cell + .cell {
+    border-left: 1px solid var(--rule);
+  }
+  .cell .label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .cell .mark {
+    width: 6px;
+    height: 6px;
+    flex: none;
+  }
+  .cell.indoor .mark { background: #34D399; }
+  .cell.outdoor .mark { background: #60A5FA; }
+  .cell .reading {
+    margin-top: 10px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .cell .value {
+    font-size: 56px;
+    line-height: 56px;
+    font-weight: 300;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .cell .unit {
+    font-size: 12px;
+    color: var(--unit);
+  }
+</style>
+</head>
+<body data-mode="night">
+  <div class="accent-bar"></div>
+  <div class="hour">22</div>
+  <div class="seconds">38</div>
+  <div class="minute">45</div>
+  <div class="meta">11月30日 星期日</div>
+  <div class="rule"></div>
+  <section class="grid">
+    <div class="cell outdoor">
+      <div class="label"><span class="mark"></span>室外温度</div>
+      <div class="reading"><span class="value">15.3</span><span class="unit">°C</span></div>
+    </div>
+    <div class="cell outdoor">
+      <div class="label"><span class="mark"></span>室外湿度</div>
+      <div class="reading"><span class="value">66</span><span class="unit">%</span></div>
+    </div>
+    <div class="cell outdoor">
+      <div class="label"><span class="mark"></span>室外PM2.5</div>
+      <div class="reading"><span class="value">30</span><span class="unit">µg/m³</span></div>
+    </div>
+    <div class="cell outdoor">
+      <div class="label"><span class="mark"></span>室外AQI</div>
+      <div class="reading"><span class="value">43</span><span class="unit"></span></div>
+    </div>
+  </section>
+  <script>
+    var params = new URLSearchParams(window.location.search);
+    document.body.dataset.mode = params.get("mode") === "day" ? "day" : "night";
+  </script>
+</body>
+</html>

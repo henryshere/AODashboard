@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AODashboard layout</title>
+<style>
+  :root {
+    --page: #070A10;
+    --square: #0B0F17;
+    --tile: #151B24;
+    --num: #F5F7FA;
+    --muted: #8FA0B5;
+    --unit: #6E8099;
+    --accent: #2DD4BF;
+    --border: #1F2937;
+    --badge: #151D2A;
+    --ring: rgba(45, 212, 191, 0.55);
+  }
+  body[data-mode="day"] {
+    --page: #F1ECE2;
+    --square: #FBF8F2;
+    --tile: #FFFFFF;
+    --num: #14181F;
+    --muted: #6B7280;
+    --unit: #4B5563;
+    --accent: #0F766E;
+    --border: #E3DDD1;
+    --badge: #FFFFFF;
+    --ring: rgba(15, 118, 110, 0.45);
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 768px;
+    height: 1024px;
+    overflow: hidden;
+    background: var(--page);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .clock {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 736px;
+    height: 801px;
+    box-sizing: border-box;
+    background: var(--square);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+  .hour, .minute {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 480px;
+    line-height: 480px;
+    font-weight: 200;
+    letter-spacing: -16px;
+    color: var(--num);
+    font-variant-numeric: tabular-nums;
+    z-index: 2;
+  }
+  .hour { top: -61.5px; }
+  .minute { top: 357px; }
+  .badge {
+    position: absolute;
+    left: 368px;
+    top: 400.5px;
+    width: 160px;
+    height: 160px;
+    margin-left: -80px;
+    margin-top: -80px;
+    box-sizing: border-box;
+    border-radius: 80px;
+    background: var(--badge);
+    border: 1px solid var(--ring);
+    z-index: 4;
+  }
+  .seconds {
+    position: absolute;
+    left: 368px;
+    top: 400.5px;
+    transform: translate(-50%, -50%);
+    font-size: 100px;
+    line-height: 100px;
+    font-weight: 300;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    z-index: 5;
+  }
+  .tiles {
+    position: absolute;
+    left: 16px;
+    top: 833px;
+    width: 736px;
+    height: 175px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .tile {
+    position: relative;
+    width: 175px;
+    height: 175px;
+    box-sizing: border-box;
+    background: var(--tile);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+  }
+  .tile .head {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .tile .title {
+    color: var(--muted);
+  }
+  .tile .unit {
+    color: var(--unit);
+  }
+  .tile .value {
+    position: absolute;
+    left: 0;
+    top: 56px;
+    width: 100%;
+    text-align: center;
+    font-size: 64px;
+    line-height: 64px;
+    font-weight: 300;
+    color: var(--num);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body data-mode="night">
+  <section class="clock">
+    <div class="hour">20</div>
+    <div class="minute">45</div>
+    <div class="badge"></div>
+    <div class="seconds">38</div>
+  </section>
+  <section class="tiles">
+    <div class="tile">
+      <div class="head"><span class="title">温度</span><span class="unit">°C</span></div>
+      <div class="value">24.1</div>
+    </div>
+    <div class="tile">
+      <div class="head"><span class="title">湿度</span><span class="unit">%</span></div>
+      <div class="value">51</div>
+    </div>
+    <div class="tile">
+      <div class="head"><span class="title">PM2.5</span><span class="unit">µg/m³</span></div>
+      <div class="value">26</div>
+    </div>
+    <div class="tile">
+      <div class="head"><span class="title">CO₂</span><span class="unit">ppm</span></div>
+      <div class="value">640</div>
+    </div>
+  </section>
+  <script>
+    var params = new URLSearchParams(window.location.search);
+    document.body.dataset.mode = params.get("mode") === "day" ? "day" : "night";
+  </script>
+</body>
+</html>

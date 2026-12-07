@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AODashboard 数字字体对比</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 768px;
+    height: 1024px;
+    overflow: hidden;
+    background: #070B13;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .row {
+    position: relative;
+    height: 256px;
+    box-sizing: border-box;
+    border-bottom: 1px solid rgba(244, 244, 242, 0.10);
+  }
+  .row .tag {
+    position: absolute;
+    left: 48px;
+    top: 36px;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: #7E8FA6;
+  }
+  .row .note {
+    position: absolute;
+    right: 48px;
+    top: 36px;
+    font-size: 13px;
+    color: #5B6B82;
+  }
+  .row .sample {
+    position: absolute;
+    left: 0;
+    top: 92px;
+    width: 100%;
+    text-align: center;
+    color: #F5F7FA;
+    font-variant-numeric: tabular-nums;
+    line-height: 120px;
+  }
+  .f1 { font-family: -apple-system, "SF Pro Text", sans-serif; font-weight: 200; font-size: 118px; }
+  .f2 { font-family: "Helvetica Neue", Helvetica, sans-serif; font-weight: 100; font-size: 118px; }
+  .f3 { font-family: "Futura", sans-serif; font-weight: 500; font-size: 104px; }
+  .f4 { font-family: "Avenir Next", "Avenir", sans-serif; font-weight: 300; font-size: 112px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <span class="tag">1 · SF Pro Thin(当前方案)</span><span class="note">系统自带 · 等宽数字(monospacedDigit)</span>
+    <div class="sample f1">22&#8202;:&#8202;45</div>
+  </div>
+  <div class="row">
+    <span class="tag">2 · Helvetica Neue UltraLight</span><span class="note">iOS 12 内置 · 数字等宽 · 更纤细冷峻</span>
+    <div class="sample f2">22&#8202;:&#8202;45</div>
+  </div>
+  <div class="row">
+    <span class="tag">3 · Futura Medium</span><span class="note">iOS 12 内置 · 几何风格 · 偏瘦长</span>
+    <div class="sample f3">22&#8202;:&#8202;45</div>
+  </div>
+  <div class="row">
+    <span class="tag">4 · Avenir Next Light</span><span class="note">iOS 12 内置 · 圆润现代</span>
+    <div class="sample f4">22&#8202;:&#8202;45</div>
+  </div>
+</body>
+</html>

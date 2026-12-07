@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AODashboard redesign C · 信息密度</title>
+<style>
+  :root {
+    --page: #070A10;
+    --card: #0B0F17;
+    --tile: #151B24;
+    --num: #F5F7FA;
+    --muted: #8FA0B5;
+    --unit: #6E8099;
+    --accent: #2DD4BF;
+    --border: #1F2937;
+    --badge: #151D2A;
+    --ring: rgba(45, 212, 191, 0.55);
+    --track: rgba(143, 160, 181, 0.25);
+    --up: #34D399;
+    --down: #60A5FA;
+  }
+  body[data-mode="day"] {
+    --page: #F1ECE2;
+    --card: #FBF8F2;
+    --tile: #FFFFFF;
+    --num: #14181F;
+    --muted: #6B7280;
+    --unit: #4B5563;
+    --accent: #0F766E;
+    --border: #E3DDD1;
+    --badge: #FFFFFF;
+    --ring: rgba(15, 118, 110, 0.45);
+    --track: rgba(107, 114, 128, 0.25);
+    --up: #0D9463;
+    --down: #2563EB;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 768px;
+    height: 1024px;
+    overflow: hidden;
+    background: var(--page);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .clock {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 736px;
+    height: 801px;
+    box-sizing: border-box;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+  .meta-row {
+    position: absolute;
+    left: 32px;
+    right: 32px;
+    top: 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 21px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    z-index: 3;
+  }
+  .hour, .minute {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 370px;
+    line-height: 370px;
+    font-weight: 200;
+    letter-spacing: -13px;
+    color: var(--num);
+    font-variant-numeric: tabular-nums;
+    z-index: 2;
+  }
+  .hour { top: 24px; }
+  .minute { top: 386px; }
+  .badge {
+    position: absolute;
+    left: 368px;
+    top: 402px;
+    width: 140px;
+    height: 140px;
+    margin-left: -70px;
+    margin-top: -70px;
+    box-sizing: border-box;
+    border-radius: 70px;
+    background: var(--badge);
+    border: 1px solid var(--ring);
+    z-index: 4;
+  }
+  .seconds {
+    position: absolute;
+    left: 368px;
+    top: 402px;
+    transform: translate(-50%, -50%);
+    font-size: 84px;
+    line-height: 84px;
+    font-weight: 300;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    z-index: 5;
+  }
+  .sun-row {
+    position: absolute;
+    left: 40px;
+    right: 40px;
+    bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 17px;
+    color: var(--muted);
+    z-index: 3;
+    font-variant-numeric: tabular-nums;
+  }
+  .sun-row .time {
+    min-width: 58px;
+  }
+  .sun-row .time.right {
+    text-align: right;
+  }
+  .progress {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--track);
+    position: relative;
+    overflow: hidden;
+  }
+  .progress .fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 78%;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .tiles {
+    position: absolute;
+    left: 16px;
+    top: 833px;
+    width: 736px;
+    height: 175px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .tile {
+    position: relative;
+    width: 175px;
+    height: 175px;
+    box-sizing: border-box;
+    background: var(--tile);
+    border: 1.5px solid;
+    border-radius: 20px;
+  }
+  .tile.indoor {
+    border-color: rgba(52, 211, 153, 0.55);
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.40);
+  }
+  .tile.outdoor {
+    border-color: rgba(96, 165, 250, 0.55);
+    box-shadow: 0 0 18px rgba(96, 165, 250, 0.40);
+  }
+  .tile .head {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .tile .title { color: var(--muted); }
+  .tile .unit { color: var(--unit); }
+  .tile .value {
+    position: absolute;
+    left: 0;
+    top: 46px;
+    width: 100%;
+    text-align: center;
+    font-size: 58px;
+    line-height: 58px;
+    font-weight: 300;
+    color: var(--num);
+    font-variant-numeric: tabular-nums;
+  }
+  .tile .trend {
+    position: absolute;
+    left: 0;
+    bottom: 16px;
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tile .trend.up { color: var(--up); }
+  .tile .trend.down { color: var(--down); }
+  .tile .trend.flat { color: var(--unit); }
+</style>
+</head>
+<body data-mode="night">
+  <section class="clock">
+    <div class="meta-row">
+      <span>11月30日 星期日</span>
+      <span>上海 · 浦东</span>
+    </div>
+    <div class="hour">22</div>
+    <div class="minute">45</div>
+    <div class="badge"></div>
+    <div class="seconds">38</div>
+    <div class="sun-row">
+      <span>日出</span><span class="time">06:42</span>
+      <div class="progress"><div class="fill"></div></div>
+      <span class="time right">17:08</span><span>日落</span>
+    </div>
+  </section>
+  <section class="tiles">
+    <div class="tile outdoor">
+      <div class="head"><span class="title">室外温度</span><span class="unit">°C</span></div>
+      <div class="value">15.3</div>
+      <div class="trend up">▲ 较昨日 1.2</div>
+    </div>
+    <div class="tile outdoor">
+      <div class="head"><span class="title">室外湿度</span><span class="unit">%</span></div>
+      <div class="value">66</div>
+      <div class="trend flat">→ 持平</div>
+    </div>
+    <div class="tile outdoor">
+      <div class="head"><span class="title">室外PM2.5</span><span class="unit">µg/m³</span></div>
+      <div class="value">30</div>
+      <div class="trend down">▼ 较昨日 4</div>
+    </div>
+    <div class="tile outdoor">
+      <div class="head"><span class="title">室外AQI</span><span class="unit"></span></div>
+      <div class="value">43</div>
+      <div class="trend up">优</div>
+    </div>
+  </section>
+  <script>
+    var params = new URLSearchParams(window.location.search);
+    document.body.dataset.mode = params.get("mode") === "day" ? "day" : "night";
+  </script>
+</body>
+</html>

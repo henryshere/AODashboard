@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AODashboard redesign A · 氛围光感</title>
+<style>
+  :root {
+    --page-top: #04060B;
+    --page-bottom: #0B111D;
+    --card: #0C1220;
+    --card-border: rgba(255, 255, 255, 0.07);
+    --card-inner: rgba(255, 255, 255, 0.05);
+    --tile: #111827;
+    --num: #F5F7FA;
+    --muted: #7E8FA6;
+    --unit: #64748B;
+    --accent: #2DD4BF;
+    --badge: #131C2C;
+    --ring: rgba(45, 212, 191, 0.55);
+    --badge-glow: rgba(45, 212, 191, 0.28);
+    --num-glow: rgba(148, 197, 255, 0.10);
+    --halo-glow-opacity: 0.38;
+    --halo-border-opacity: 0.55;
+  }
+  body[data-mode="day"] {
+    --page-top: #F7F2E8;
+    --page-bottom: #ECE5D6;
+    --card: #FCFAF4;
+    --card-border: rgba(20, 24, 31, 0.09);
+    --card-inner: rgba(255, 255, 255, 0.85);
+    --tile: #FFFFFF;
+    --num: #14181F;
+    --muted: #79838F;
+    --unit: #4B5563;
+    --accent: #0F766E;
+    --badge: #FFFFFF;
+    --ring: rgba(15, 118, 110, 0.50);
+    --badge-glow: rgba(15, 118, 110, 0.18);
+    --num-glow: rgba(20, 24, 31, 0.05);
+    --halo-glow-opacity: 0.30;
+    --halo-border-opacity: 0.45;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 768px;
+    height: 1024px;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--page-top) 0%, var(--page-bottom) 100%);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .clock {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 736px;
+    height: 801px;
+    box-sizing: border-box;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    box-shadow:
+      inset 0 1px 0 var(--card-inner),
+      0 18px 48px rgba(0, 0, 0, 0.28);
+  }
+  body[data-mode="day"] .clock {
+    box-shadow:
+      inset 0 1px 0 var(--card-inner),
+      0 12px 32px rgba(84, 70, 46, 0.14);
+  }
+  .hour, .minute {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding-left: 30px;
+    text-align: center;
+    font-family: "Futura", sans-serif;
+    font-size: 420px;
+    line-height: 420px;
+    font-weight: 500;
+    letter-spacing: 30px;
+    color: var(--num);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 90px var(--num-glow);
+    z-index: 2;
+  }
+  .hour { top: -31.5px; }
+  .minute { top: 387px; }
+  .badge {
+    position: absolute;
+    left: 368px;
+    top: 400.5px;
+    width: 160px;
+    height: 160px;
+    margin-left: -80px;
+    margin-top: -80px;
+    box-sizing: border-box;
+    border-radius: 80px;
+    background: var(--badge);
+    border: 1px solid var(--ring);
+    box-shadow:
+      0 0 0 6px var(--badge),
+      0 0 36px var(--badge-glow);
+    z-index: 4;
+  }
+  .seconds {
+    position: absolute;
+    left: 368px;
+    top: 400.5px;
+    transform: translate(-50%, -50%);
+    font-size: 100px;
+    line-height: 100px;
+    font-weight: 300;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    z-index: 5;
+  }
+  .tiles {
+    position: absolute;
+    left: 16px;
+    top: 833px;
+    width: 736px;
+    height: 175px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .tile {
+    position: relative;
+    width: 175px;
+    height: 175px;
+    box-sizing: border-box;
+    background: var(--tile);
+    border: 1.5px solid;
+    border-radius: 22px;
+  }
+  .tile.indoor {
+    border-color: rgba(52, 211, 153, var(--halo-border-opacity));
+    box-shadow: 0 0 22px rgba(52, 211, 153, var(--halo-glow-opacity));
+  }
+  .tile.outdoor {
+    border-color: rgba(96, 165, 250, var(--halo-border-opacity));
+    box-shadow: 0 0 22px rgba(96, 165, 250, var(--halo-glow-opacity));
+  }
+  .tile .head {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+  }
+  .tile .name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+  }
+  .tile .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    flex: none;
+  }
+  .tile.indoor .dot {
+    background: #34D399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.9);
+  }
+  .tile.outdoor .dot {
+    background: #60A5FA;
+    box-shadow: 0 0 8px rgba(96, 165, 250, 0.9);
+  }
+  .tile .unit {
+    color: var(--unit);
+    letter-spacing: 0;
+  }
+  .tile .value {
+    position: absolute;
+    left: 0;
+    top: 58px;
+    width: 100%;
+    text-align: center;
+    font-size: 64px;
+    line-height: 64px;
+    font-weight: 300;
+    color: var(--num);
+    font-variant-numeric: tabular-nums;
+  }
+  .tile .caption {
+    position: absolute;
+    left: 0;
+    bottom: 14px;
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: var(--unit);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body data-mode="night">
+  <section class="clock">
+    <div class="hour">24</div>
+    <div class="minute">58</div>
+    <div class="badge"></div>
+    <div class="seconds">07</div>
+  </section>
+  <section class="tiles">
+    <div class="tile outdoor">
+      <div class="head"><span class="name"><span class="dot"></span>室外温度</span><span class="unit">°C</span></div>
+      <div class="value">23.6</div>
+      <div class="caption">高 26.4° · 低 19.8°</div>
+    </div>
+    <div class="tile outdoor">
+      <div class="head"><span class="name"><span class="dot"></span>室外湿度</span><span class="unit">%</span></div>
+      <div class="value">42</div>
+    </div>
+    <div class="tile outdoor">
+      <div class="head"><span class="name"><span class="dot"></span>室外PM2.5</span><span class="unit">µg/m³</span></div>
+      <div class="value">58</div>
+      <div class="caption">东南风 2级</div>
+    </div>
+    <div class="tile outdoor">
+      <div class="head"><span class="name"><span class="dot"></span>室外AQI</span><span class="unit"></span></div>
+      <div class="value">78</div>
+      <div class="caption">紫外线 中等</div>
+    </div>
+  </section>
+  <script>
+    var params = new URLSearchParams(window.location.search);
+    document.body.dataset.mode = params.get("mode") === "day" ? "day" : "night";
+  </script>
+</body>
+</html>
