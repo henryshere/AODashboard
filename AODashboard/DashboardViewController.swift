@@ -255,7 +255,8 @@ final class DashboardViewController: UIViewController {
     private func refreshData() {
         locationProvider.request { [weak self] result in
             guard let self = self else { return }
-            let location = result ?? self.locationProvider.cached
+            // Fresh fix first, then the last cached coordinate, then the device time zone.
+            let location = result ?? self.locationProvider.cached ?? LocationProvider.timezoneFallback()
             guard let location = location else {
                 self.apply(snapshot: self.offlineSnapshot())
                 return

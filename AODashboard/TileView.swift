@@ -24,8 +24,11 @@ final class TileView: UIView {
     func configure(key: SensorKey, snapshot: EnvironmentSnapshot?, palette: Palette) {
         sensorKey = key
         // A tile whose source is offline shows the placeholder and the failure glow, never a value.
-        isFailed = !(snapshot?.isOnline(for: key) ?? false)
-        let value = isFailed ? nil : snapshot?.values[key]
+        // So does a tile whose source is online but has no reading for this key (for example when
+        // the air-quality request failed while the forecast succeeded).
+        let online = snapshot?.isOnline(for: key) ?? false
+        let value = online ? snapshot?.values[key] : nil
+        isFailed = value == nil
         titleLabel.text = key.title
         unitLabel.text = key.unit
         unitLabel.isHidden = key.unit.isEmpty

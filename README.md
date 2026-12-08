@@ -37,10 +37,10 @@ iPad mini 2（iPad4,6，蜂窝版带 GPS），iPadOS 12.5.8，768 × 1024 竖屏
 
 ## 目录
 
-```
-AODashboard/     源码（UIKit + CoreLocation + URLSession）
-project.yml      工程定义，XcodeGen 的输入
-scripts/         build.sh 构建与打包，logs.sh 设备日志
-Tools/           图标生成与设计稿
-docs/            设计稿与界面截图
-```
+| 路径 | 内容 |
+|---|---|
+| `AODashboard/` | 源码（UIKit + CoreLocation + URLSession） |
+| `project.yml` | 工程定义，XcodeGen 的输入 |
+| `scripts/` | `build.sh` 构建与打包，`logs.sh` 设备日志 |
+| `Tools/` | 图标生成与设计稿 |
+| `docs/` | 设计稿与界面截图 |
