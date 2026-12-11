@@ -52,6 +52,9 @@ AODashboard/
   DashboardViewController.swift main screen: clock card, four tiles, timers, gestures
   ClockView.swift               420 pt numerals, floating seconds badge
   TileView.swift                one environment tile
+  TileSlotView.swift             one tile slot: surface, halo, env tile + timer content
+  TimerTileView.swift            timer tile content (options, digits, control)
+  FlipView.swift                 flip-clock page turn inside a tile
   Sensors.swift                 8 sensor keys, units, captions, UV level mapping
   EnvironmentData.swift         snapshot model (no demo source)
   LocationProvider.swift        one-shot GPS fix + reverse-geocoded city

@@ -12,6 +12,12 @@ final class TileView: UIView {
     private(set) var sensorKey: SensorKey = .indoorTemperature
     private var isFailed = false
 
+    /// 宿主方块（TileSlotView）自己画底色和光环时，这里只负责内容。
+    var drawsSurface = true
+
+    /// 当前光环颜色，宿主方块据此统一绘制与切换。
+    private(set) var haloColor: UIColor = TileView.indoorHalo
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         configure()
@@ -42,7 +48,6 @@ final class TileView: UIView {
 
     func apply(_ palette: Palette) {
         self.palette = palette
-        backgroundColor = palette.tile
 
         let halo: UIColor
         if isFailed {
@@ -50,14 +55,24 @@ final class TileView: UIView {
         } else {
             halo = sensorKey.isOutdoor ? TileView.outdoorHalo : TileView.indoorHalo
         }
-        layer.cornerRadius = 22
-        layer.borderWidth = 1.5
-        layer.borderColor = halo.withAlphaComponent(palette.isDay ? 0.45 : 0.55).cgColor
-        layer.shadowColor = halo.cgColor
-        layer.shadowOpacity = Float(palette.isDay ? 0.30 : 0.38)
-        layer.shadowRadius = 11
-        layer.shadowOffset = .zero
-        layer.masksToBounds = false
+        haloColor = halo
+
+        if drawsSurface {
+            backgroundColor = palette.tile
+            layer.cornerRadius = 22
+            layer.borderWidth = 1.5
+            layer.borderColor = halo.withAlphaComponent(palette.isDay ? 0.45 : 0.55).cgColor
+            layer.shadowColor = halo.cgColor
+            layer.shadowOpacity = Float(palette.isDay ? 0.30 : 0.38)
+            layer.shadowRadius = 11
+            layer.shadowOffset = .zero
+            layer.masksToBounds = false
+        } else {
+            // 宿主方块自己画底色和光环，这里必须完全透明，否则会盖住宿主的光环。
+            backgroundColor = .clear
+            layer.borderWidth = 0
+            layer.shadowOpacity = 0
+        }
 
         dotView.backgroundColor = halo
         dotView.layer.shadowColor = halo.cgColor

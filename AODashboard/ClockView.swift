@@ -10,6 +10,7 @@ final class ClockView: UIView {
     private let secondsLabel = UILabel()
     private let badgeGlowView = UIView()
     private let badgeView = UIView()
+    private let badgeRingLayer = CAShapeLayer()
 
     private static let hourCenterRatio: CGFloat = 0.23876
     private static let minuteCenterRatio: CGFloat = 0.76436
@@ -32,6 +33,13 @@ final class ClockView: UIView {
     private var lastHourText = ""
     private var lastMinuteText = ""
     private var slotWidth: CGFloat = 0
+
+    // 计时模式预览：clock card 显示小时与分钟，seconds badge 显示秒。非空时 update(date:) 不再写时间。
+    private var previewDigits: (hour: String, minute: String, second: String)?
+    // 预览期间的橙色着色；nil 表示回到调色板颜色。
+    private var timerTint: UIColor?
+    private var breathingEnabled = true
+    private var breathingBeginTime: CFTimeInterval?
 
     private var digitLabels: [UILabel] {
         return [hourTensLabel, hourOnesLabel, minuteTensLabel, minuteOnesLabel]
@@ -103,6 +111,8 @@ final class ClockView: UIView {
             width: badgeSize,
             height: badgeSize
         )
+        badgeRingLayer.frame = badgeView.bounds
+        badgeRingLayer.path = UIBezierPath(ovalIn: badgeView.bounds.insetBy(dx: 0.5, dy: 0.5)).cgPath
 
         let secondsSize = secondsLabel.sizeThatFits(CGSize(width: badgeSize, height: 200))
         secondsLabel.frame = CGRect(
@@ -114,6 +124,10 @@ final class ClockView: UIView {
     }
 
     func update(date: Date) {
+        if let preview = previewDigits {
+            secondsLabel.text = preview.second
+            return
+        }
         let components = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
         let hourText = String(format: "%02d", components.hour ?? 0)
         let minuteText = String(format: "%02d", components.minute ?? 0)
@@ -132,29 +146,87 @@ final class ClockView: UIView {
         secondsLabel.text = secondText
     }
 
-    func apply(_ palette: Palette) {
-        self.palette = palette
-        let hourText = lastHourText.isEmpty ? "00" : lastHourText
-        let minuteText = lastMinuteText.isEmpty ? "00" : lastMinuteText
+    // MARK: - Timer mode
+
+    /// 预览倒计时：clock card 上下两行显示小时与分钟，seconds badge 显示秒。数字内容直接变化。
+    func showPreview(hours: Int, minutes: Int, seconds: Int) {
+        let hourText = String(format: "%02d", hours)
+        let minuteText = String(format: "%02d", minutes)
+        let secondText = String(format: "%02d", seconds)
+        previewDigits = (hourText, minuteText, secondText)
+        lastHourText = hourText
+        lastMinuteText = minuteText
         applyDigits(hourText, tens: hourTensLabel, ones: hourOnesLabel)
         applyDigits(minuteText, tens: minuteTensLabel, ones: minuteOnesLabel)
-        for label in digitLabels {
-            label.textColor = palette.numeral
-        }
-        secondsLabel.textColor = palette.accent
-        badgeGlowView.backgroundColor = palette.badgeFill
-        badgeGlowView.layer.shadowColor = palette.badgeGlow.cgColor
-        badgeGlowView.layer.shadowOpacity = 1
-        badgeGlowView.layer.shadowRadius = palette.isDay ? 12 : 18
-        badgeGlowView.layer.shadowOffset = .zero
-        badgeView.backgroundColor = palette.badgeFill
-        badgeView.layer.borderColor = palette.badgeRing.cgColor
-        startBreathing()
+        secondsLabel.text = secondText
         setNeedsLayout()
     }
 
-    private func startBreathing() {
-        guard badgeGlowView.layer.animation(forKey: "breathe") == nil else { return }
+    /// 结束预览：数字内容直接变化回真实时间，不做动画。
+    func clearPreview() {
+        guard previewDigits != nil else { return }
+        previewDigits = nil
+        lastHourText = ""
+        lastMinuteText = ""
+        update(date: Date())
+    }
+
+    /// 数字与内环的着色。nil 表示回到调色板颜色；跨颜色切换先渐隐旧色再渐显新色。
+    func setTimerTint(_ color: UIColor?, animated: Bool) {
+        timerTint = color
+        let applyColors = { [weak self] in
+            guard let self = self else { return }
+            self.applyTint()
+        }
+        guard animated else {
+            applyColors()
+            return
+        }
+        UIView.animate(withDuration: 0.15, animations: {
+            for label in self.digitLabels { label.alpha = 0 }
+            self.secondsLabel.alpha = 0
+            self.badgeRingLayer.opacity = 0
+        }, completion: { _ in
+            applyColors()
+            UIView.animate(withDuration: 0.15, animations: {
+                for label in self.digitLabels { label.alpha = 1 }
+                self.secondsLabel.alpha = 1
+                self.badgeRingLayer.opacity = 1
+            })
+        })
+    }
+
+    /// 呼吸灯：关闭时渐隐并停掉动画，开启时直接恢复。
+    func setBreathing(_ enabled: Bool, animated: Bool) {
+        breathingEnabled = enabled
+        guard !enabled else {
+            startBreathing(beginTime: breathingBeginTime)
+            return
+        }
+        let current = badgeGlowView.layer.presentation()?.shadowOpacity ?? badgeGlowView.layer.shadowOpacity
+        badgeGlowView.layer.removeAnimation(forKey: "breathe")
+        guard animated else {
+            badgeGlowView.layer.shadowOpacity = 1
+            return
+        }
+        let animation = CABasicAnimation(keyPath: "shadowOpacity")
+        animation.fromValue = current
+        animation.toValue = 0
+        animation.duration = 0.3
+        animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { [weak self] in
+            self?.badgeGlowView.layer.shadowOpacity = 0
+        }
+        badgeGlowView.layer.add(animation, forKey: "breatheFade")
+        CATransaction.commit()
+    }
+
+    /// beginTime 用来和 tile halo 的呼吸灯保持同一进度。
+    func startBreathing(beginTime: CFTimeInterval? = nil) {
+        breathingBeginTime = beginTime
+        guard breathingEnabled else { return }
+        guard badgeGlowView.layer.animation(forKey: "breathe") == nil || beginTime != nil else { return }
         let animation = CABasicAnimation(keyPath: "shadowOpacity")
         animation.fromValue = 0.6
         animation.toValue = 1.0
@@ -162,11 +234,53 @@ final class ClockView: UIView {
         animation.autoreverses = true
         animation.repeatCount = .infinity
         animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        if let beginTime = beginTime {
+            animation.beginTime = beginTime
+        }
+        badgeGlowView.layer.removeAnimation(forKey: "breathe")
         badgeGlowView.layer.add(animation, forKey: "breathe")
+    }
+
+    /// 传入 clockView 坐标系里的点，判断是否落在 seconds badge 的圆内。
+    func containsBadge(_ point: CGPoint) -> Bool {
+        let frame = badgeView.frame
+        guard frame.width > 0 else { return false }
+        let dx = point.x - frame.midX
+        let dy = point.y - frame.midY
+        let radius = frame.width / 2.0
+        return dx * dx + dy * dy <= radius * radius
+    }
+
+    func apply(_ palette: Palette) {
+        self.palette = palette
+        let hourText = lastHourText.isEmpty ? "00" : lastHourText
+        let minuteText = lastMinuteText.isEmpty ? "00" : lastMinuteText
+        applyDigits(hourText, tens: hourTensLabel, ones: hourOnesLabel)
+        applyDigits(minuteText, tens: minuteTensLabel, ones: minuteOnesLabel)
+        badgeGlowView.backgroundColor = palette.badgeFill
+        badgeGlowView.layer.shadowRadius = palette.isDay ? 12 : 18
+        badgeGlowView.layer.shadowOffset = .zero
+        badgeView.backgroundColor = palette.badgeFill
+        applyTint()
+        if breathingEnabled {
+            badgeGlowView.layer.shadowOpacity = 1
+            startBreathing(beginTime: breathingBeginTime)
+        }
+        setNeedsLayout()
     }
 
     var clockAccessibilityText: String {
         return "\(lastHourText):\(lastMinuteText)"
+    }
+
+    private func applyTint() {
+        let numeralColor = timerTint ?? palette.numeral
+        for label in digitLabels {
+            label.textColor = numeralColor
+        }
+        secondsLabel.textColor = timerTint ?? palette.accent
+        badgeRingLayer.strokeColor = (timerTint.map { $0.withAlphaComponent(0.55) } ?? palette.badgeRing).cgColor
+        badgeGlowView.layer.shadowColor = (timerTint.map { $0.withAlphaComponent(0.28) } ?? palette.badgeGlow).cgColor
     }
 
     private func configure() {
@@ -192,9 +306,13 @@ final class ClockView: UIView {
         addSubview(badgeGlowView)
 
         badgeView.layer.cornerRadius = 80
-        badgeView.layer.borderWidth = 1
         badgeView.isUserInteractionEnabled = false
         addSubview(badgeView)
+
+        badgeRingLayer.fillColor = UIColor.clear.cgColor
+        badgeRingLayer.lineWidth = 1
+        badgeRingLayer.strokeColor = palette.badgeRing.cgColor
+        badgeView.layer.addSublayer(badgeRingLayer)
 
         secondsLabel.textAlignment = .center
         secondsLabel.backgroundColor = .clear

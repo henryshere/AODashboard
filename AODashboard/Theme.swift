@@ -84,6 +84,15 @@ enum Theme {
     static func palette(for mode: AppearanceMode) -> Palette {
         return mode == .day ? day : night
     }
+
+    // 计时模式的稳重橙：clock card 数字、seconds badge 内环和 tile halo 在计时模式下统一用它。
+    static let timerOrange = UIColor(hex: 0xD9822B)
+    // control 按钮：预览阶段是绿三角，开始计时后是红方块，都放在一个同色淡圆盘里。
+    // 白天换成深一档的同色，否则淡绿和淡红在白底上看不清。
+    static let timerPlayGreen = UIColor(hex: 0x34D399)
+    static let timerPlayGreenDay = UIColor(hex: 0x059669)
+    static let timerStopRed = UIColor(hex: 0xF87171)
+    static let timerStopRedDay = UIColor(hex: 0xDC2626)
 }
 
 extension UIColor {

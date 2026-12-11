@@ -67,6 +67,11 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         return LocationResult(latitude: latitude, longitude: longitude, city: settings.lastCity)
     }
 
+    /// 已有一次定位在飞；此时再来的请求会被丢弃，所以长按刷新要先看这里。
+    var isBusy: Bool {
+        return completion != nil
+    }
+
     func request(completion: @escaping (LocationResult?) -> Void) {
         // A fix already in flight keeps its callback; an overlapping request is dropped rather than
         // overwriting it, which would strand the first caller.
